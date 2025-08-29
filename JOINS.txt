@@ -1,0 +1,170 @@
+
+
+CREATE TABLE Restaurants (
+    id INT  PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    location VARCHAR(100) NOT NULL
+);
+
+INSERT INTO Restaurant (id, name, location) VALUES
+(1, 'ABC Bistro', 'New York'),
+(2, 'The Foodie', 'Los Angeles'),
+(3, 'Tasty Treat', 'Chicago');
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    order_date DATE NOT NULL
+);
+
+INSERT INTO Orders (order_id,restaurant_id, order_date) VALUES
+(1, 1, '2023-01-01'),
+(2, 1, '2023-01-02'),
+(3, 2, '2023-01-05'),
+(4, 4, '2023-01-07');
+
+
+table look:
+
+mysql> select * from Restaurant;
++----+-------------+-------------+
+| id | name        | location    |
++----+-------------+-------------+
+|  1 | ABC Bistro  | New York    |
+|  2 | The Foodie  | Los Angeles |
+|  3 | Tasty Treat | Chicago     |
++----+-------------+-------------+
+
+
+mysql> select * from Orders;
++----------+---------------+------------+
+| order_id | restaurant_id | order_date |
++----------+---------------+------------+
+|        1 |             1 | 2023-01-01 |
+|        2 |             1 | 2023-01-02 |
+|        3 |             2 | 2023-01-05 |
+|        4 |             4 | 2023-01-07 |
++----------+---------------+------------+
+
+
+
+INNER JOIN :
+
+
+👉 How it works:
+
+    The INNER JOIN will compare each row in Restaurants with each row in Orders (this is called a nested loop join internally).
+    It keeps only the pairs where Restaurant.id = Orders.restaurant_id is true.
+    If there's no match for a restaurant or order, that row is excluded from the result.
+
+
+mysql> select * from Restaurant INNER JOIN Orders on Restaurant.id = Orders.restaurant_id;
++----+------------+-------------+----------+---------------+------------+
+| id | name       | location    | order_id | restaurant_id | order_date |
++----+------------+-------------+----------+---------------+------------+
+|  1 | ABC Bistro | New York    |        1 |             1 | 2023-01-01 |
+|  1 | ABC Bistro | New York    |        2 |             1 | 2023-01-02 |
+|  2 | The Foodie | Los Angeles |        3 |             2 | 2023-01-05 |
++----+------------+-------------+----------+---------------+------------+
+
+
+LEFT JOIN:
+
+Returns all records from the left table (Restaurants),
+And matched records from the right table (Orders),
+If there’s no match, the result will have NULLs for the columns from the right table.
+
+Note:
+
+    The row for restaurant id=3 ("Tasty Treat") has no order, so the Orders columns are all NULL.
+    The order with restaurant_id=4 is not included because there's no matching restaurant. This is expected in a LEFT JOIN (since Orders is the right table).
+
+
+mysql> select * from Restaurant LEFT JOIN Orders on Restaurant.id = Orders.restaurant_id;
++----+-------------+-------------+----------+---------------+------------+
+| id | name        | location    | order_id | restaurant_id | order_date |
++----+-------------+-------------+----------+---------------+------------+
+|  1 | ABC Bistro  | New York    |        2 |             1 | 2023-01-02 |
+|  1 | ABC Bistro  | New York    |        1 |             1 | 2023-01-01 |
+|  2 | The Foodie  | Los Angeles |        3 |             2 | 2023-01-05 |
+|  3 | Tasty Treat | Chicago     |     NULL |          NULL | NULL       |
++----+-------------+-------------+----------+---------------+------------+
+
+
+For each row in the Restaurants table, SQL checks every row in the Orders table to see if the Orders.restaurant_id matches the Restaurants.id.
+
+    If it finds one or more matches, it combines each match with the restaurant row.
+
+    If it finds no matches, it includes the restaurant row with NULLs for the Orders columns.
+
+
+🧠 Think of it like this:
+
+Imagine you're the SQL engine and doing this manually:
+
+    Take first row from Restaurants → id = 1
+    Look at every row in Orders:
+
+        restaurant_id = 1 → ✅ match → include row
+        restaurant_id = 1 → ✅ match → include row
+        restaurant_id = 2 → ❌ skip
+        restaurant_id = 4 → ❌ skip
+
+Repeat this for each row in Restaurants.
+
+So for:
+
+    Restaurants.id = 1, it finds 2 matches.
+    Restaurants.id = 2, it finds 1 match.
+    Restaurants.id = 3, it finds 0 matches → so it returns the restaurant row with NULLs from Orders.
+
+
+RIGHT JOIN: ll'y left join
+
+mysql> select * from Restaurant RIGHT JOIN Orders on Restaurant.id = Orders.restaurant_id;
++------+------------+-------------+----------+---------------+------------+
+| id   | name       | location    | order_id | restaurant_id | order_date |
++------+------------+-------------+----------+---------------+------------+
+|    1 | ABC Bistro | New York    |        1 |             1 | 2023-01-01 |
+|    1 | ABC Bistro | New York    |        2 |             1 | 2023-01-02 |
+|    2 | The Foodie | Los Angeles |        3 |             2 | 2023-01-05 |
+| NULL | NULL       | NULL        |        4 |             4 | 2023-01-07 |
++------+------------+-------------+----------+---------------+------------+
+
+
+SELF JOIN:
+
+mysql> select * from employee;
++----+-------+------------+
+| id | name  | manager_id |
++----+-------+------------+
+|  1 | bob   |          3 |
+|  2 | alice |          3 |
+|  3 | kevin |       NULL |
+|  4 | johnn |          3 |
++----+-------+------------+
+
+
+mysql> select e.name , m.name from employee e  JOIN employee m on m.manager_id = e.id;
++-------+-------+
+| name  | name  |
++-------+-------+
+| kevin | bob   |
+| kevin | alice |
+| kevin | johnn |
++-------+-------+
+3 rows in set (0.00 sec)
+
+mysql> select * from employee e  JOIN employee m on m.manager_id = e.id;
++----+-------+------------+----+-------+------------+
+| id | name  | manager_id | id | name  | manager_id |
++----+-------+------------+----+-------+------------+
+|  3 | kevin |       NULL |  1 | bob   |          3 |
+|  3 | kevin |       NULL |  2 | alice |          3 |
+|  3 | kevin |       NULL |  4 | johnn |          3 |
++----+-------+------------+----+-------+------------+
+
+
+
+
+

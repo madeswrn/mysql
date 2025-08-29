@@ -1,0 +1,139 @@
+
+
+SELECT:
+We use CASE WHEN in the SELECT clause when we want to display an additional column in the result set, where the value of that column is calculated based on specific conditions for each row.
+
+✅ Example:
+
+SELECT 
+    employee_id,
+    salary,
+    CASE 
+        WHEN salary > 50000 THEN 'High Salary'
+        WHEN salary BETWEEN 30000 AND 50000 THEN 'Medium Salary'
+        ELSE 'Low Salary'
+    END AS salary_category
+FROM employees;
+
+    salary_category is an extra calculated column.
+    Its value depends on the salary in each row.
+
+
+WHERE:
+We use CASE WHEN in the WHERE clause to apply conditional filtering logic, where the filter condition changes based on category or other column values.
+
+✅ Example:
+
+SELECT *
+FROM employees
+WHERE 
+    CASE 
+        WHEN department = 'Sales' THEN salary > 30000
+        WHEN department = 'HR' THEN salary > 25000
+        ELSE salary > 20000
+    END;
+
+    This query filters employees differently based on their department.(filtering changes based on condition)
+    The condition used for filtering changes depending on the row’s department.
+
+
+ORDER BY:
+The ORDER BY clause is used to sort the result set in ascending or descending order. When we use CASE WHEN inside ORDER BY, we can assign custom sort priorities or ranks to each row based on specific conditions, allowing us to sort the data in a custom-defined order, not just by column values.
+
+✅ Example:
+
+SELECT name, grade
+FROM students
+ORDER BY 
+    CASE 
+        WHEN grade = 'A' THEN 1
+        WHEN grade = 'B' THEN 2
+        WHEN grade = 'C' THEN 3
+        ELSE 4
+    END;
+
+    This will sort the students with grade 'A' first, then 'B', 'C', and others last — not in alphabetical order, but in priority order defined by the CASE.
+
+
+GROUP BY:
+We use GROUP BY to group rows based on one or more column values so that aggregate functions (like SUM(), COUNT(), AVG()) can be applied to each group.
+
+When we use CASE WHEN in the GROUP BY clause, we can group rows based on custom categories or logic, rather than grouping directly by raw column values.
+✅ Example:
+
+SELECT 
+    CASE 
+        WHEN salary >= 50000 THEN 'High'
+        WHEN salary >= 30000 THEN 'Medium'
+        ELSE 'Low'
+    END AS salary_range,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY 
+    CASE 
+        WHEN salary >= 50000 THEN 'High'
+        WHEN salary >= 30000 THEN 'Medium'
+        ELSE 'Low'
+    END;
+
+    Here, we group employees by custom salary ranges.
+    The CASE WHEN lets us define flexible group labels (High, Medium, Low) instead of grouping by exact salary values.
+
+
+HAVING:
+The HAVING clause is used to filter groups after they are created by the GROUP BY clause. When combined with CASE WHEN, it allows you to apply conditions on grouped data, including custom columns or aggregated values that you calculated using CASE.
+
+✅ Example:
+
+SELECT 
+    department,
+    COUNT(*) AS total_employees,
+    SUM(CASE WHEN gender = 'Female' THEN 1 ELSE 0 END) AS female_count
+FROM employees
+GROUP BY department
+HAVING SUM(CASE WHEN gender = 'Female' THEN 1 ELSE 0 END) > 5;
+
+    GROUP BY department groups data by department.
+
+    The CASE WHEN inside SUM counts only females.
+
+    HAVING filters departments where female_count > 5.
+
+
+UPDATE:
+We use CASE WHEN in an UPDATE statement to apply different update values to different rows based on specific conditions. It allows you to perform conditional updates, meaning each row gets a value based on its own data.
+✅ Example:
+
+UPDATE employees
+SET bonus = 
+    CASE 
+        WHEN performance = 'Excellent' THEN 1000
+        WHEN performance = 'Good' THEN 500
+        ELSE 100
+    END;
+
+    This will update the bonus column in the employees table.
+
+    Each row's bonus is set based on its performance.
+
+
+INSERT:
+Using INSERT INTO ... SELECT in SQL allows us to insert records into one table by selecting data from another table. When we use CASE WHEN in the SELECT part, we can create custom values or derived columns based on conditions in the source table — and insert those values into the target table.
+
+This works similarly to a CTAS (Create Table As Select), except here we're inserting into an existing table, not creating a new one.
+
+✅ Example:
+
+INSERT INTO payroll (employee_id, bonus)
+SELECT 
+    employee_id,
+    CASE 
+        WHEN performance = 'Excellent' THEN 1000
+        WHEN performance = 'Good' THEN 500
+        ELSE 100
+    END
+FROM performance_reviews;
+
+    Here, we’re inserting into the payroll table.
+
+    We're selecting from performance_reviews, and using CASE WHEN to generate a custom bonus value based on the performance column.

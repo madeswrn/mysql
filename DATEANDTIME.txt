@@ -1,0 +1,65 @@
+DATE AND TIME :
+
+CREATE TABLE demo_events (
+    event_id INT AUTO_INCREMENT PRIMARY KEY,
+    event_name VARCHAR(100),
+    event_date DATETIME,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO demo_events (event_name, event_date)
+VALUES
+    ('New Year Celebration', '2025-01-01 00:00:00'),
+    ('Summer Fest', '2025-06-15 12:30:00');
+
+table look :
+
+mysql> select * FROM demo_events;
++----------+----------------------+---------------------+---------------------+
+| event_id | event_name           | event_date          | created_at          |
++----------+----------------------+---------------------+---------------------+
+|        1 | New Year Celebration | 2025-01-01 00:00:00 | 2025-08-07 23:49:46 |
+|        2 | Summer Fest          | 2025-06-15 12:30:00 | 2025-08-07 23:49:46 |
++----------+----------------------+---------------------+---------------------+
+
+YEAR(event_date) to get the year from datetime
+DATE(event_date) to get the date from datetime
+MONTH(event_date) to get the month from datetime
+
+
+to add 30 days for every record :
+mysql> select event_id ,event_name , event_date , event_date + INTERVAL 30 DAY as event_30daysafter FROM demo_events;
++----------+----------------------+---------------------+---------------------+
+| event_id | event_name           | event_date          | event_30daysafter   |
++----------+----------------------+---------------------+---------------------+
+|        1 | New Year Celebration | 2025-01-01 00:00:00 | 2025-01-31 00:00:00 |
+|        2 | Summer Fest          | 2025-06-15 12:30:00 | 2025-07-15 12:30:00 |
++----------+----------------------+---------------------+---------------------+
+
+mysql> select event_id ,event_name , event_date , event_date - INTERVAL 30 DAY as event_30daysafter FROM demo_events;
++----------+----------------------+---------------------+---------------------+
+| event_id | event_name           | event_date          | event_30daysafter   |
++----------+----------------------+---------------------+---------------------+
+|        1 | New Year Celebration | 2025-01-01 00:00:00 | 2024-12-02 00:00:00 |
+|        2 | Summer Fest          | 2025-06-15 12:30:00 | 2025-05-16 12:30:00 |
++----------+----------------------+---------------------+---------------------+
+
+DATE FORMAT :
+
+
+mysql> select event_id ,event_name , event_date , DATE_FORMAT(event_date ,'%w,%M %e %Y %m') as formated_date FROM demo_events;
+
++----------+----------------------+---------------------+---------------------+
+| event_id | event_name           | event_date          | formated_date       |
++----------+----------------------+---------------------+---------------------+
+|        1 | New Year Celebration | 2025-01-01 00:00:00 | 3,January 1 2025 01 |
+|        2 | Summer Fest          | 2025-06-15 12:30:00 | 0,June 15 2025 06   |
++----------+----------------------+---------------------+---------------------+
+
+mysql>  select event_id ,event_name , event_date , DATE_FORMAT(event_date ,'%W,%M %e %Y %m') as formated_date FROM demo_events;
++----------+----------------------+---------------------+-----------------------------+
+| event_id | event_name           | event_date          | formated_date               |
++----------+----------------------+---------------------+-----------------------------+
+|        1 | New Year Celebration | 2025-01-01 00:00:00 | Wednesday,January 1 2025 01 |
+|        2 | Summer Fest          | 2025-06-15 12:30:00 | Sunday,June 15 2025 06      |
++----------+----------------------+---------------------+-----------------------------+

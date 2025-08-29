@@ -1,0 +1,47 @@
+views:
+
+views are saved query that are stored in database
+
+
+a view is a virtual table based on the result of a SQL query. It does not store data itself but displays data stored in one or more tables. You can think of it as a saved query 
+
+
+🔹 Syntax to Create a View
+
+CREATE VIEW view_name AS
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition;
+
+
+⚠️ Notes:
+    Views do not store data; they store the query definition.
+
+
+
+✅ Example
+
+Suppose you have a table called employees:
+
+CREATE TABLE employees (
+    id INT,
+    name VARCHAR(50),
+    salary DECIMAL(10, 2),
+    department VARCHAR(50)
+);
+
+You can create a view of high-earning employees:
+
+CREATE VIEW high_earners AS
+SELECT name, salary
+FROM employees
+WHERE salary > 70000;
+
+Now you can query this view like a table:
+
+SELECT * FROM high_earners;
+
+
+
+YOU CAN VIEW THE stored sql definitions in database using
+show create view view_name;

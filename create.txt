@@ -1,0 +1,50 @@
+normal table creation
+
+ create table employee (employee_id int, first_name varchar(50) , last_name varchar(50) , salary int);
+  insert into employee values(1,'pant','rishabh',30000),(2,'gill','subhman',50000);
+  insert into employee values(3,'reddy','red',70000),(4,'sundar','washington',90000);
+
+
+table look :
+mysql> select * from employee;
++-------------+------------+------------+--------+
+| employee_id | first_name | last_name  | salary |
++-------------+------------+------------+--------+
+|           1 | pant       | rishabh    |  30000 |
+|           2 | gill       | subhman    |  50000 |
+|           3 | reddy      | red        |  70000 |
+|           4 | sundar     | washington |  90000 |
++-------------+------------+------------+--------+
+
+1--> CTAS
+
+create table higherSalemployees as select employee_id , first_name , salary from employee where salary >=60000;
+
+table look :
+mysql> select * from higherSalemployees;
++-------------+------------+--------+
+| employee_id | first_name | salary |
++-------------+------------+--------+
+|           3 | reddy      |  70000 |
+|           4 | sundar     |  90000 |
++-------------+------------+--------+
+
+2-->temporary table (with in a single session)
+
+this temporary table is available for single query statement , (i.e) a statement which is long  as well as it needs a temporary table for its calculations
+
+ create temporary table highpaidemployee (employee_id int,salary int);
+
+
+3--> CTE comman table expresion (with in a single session)
+
+it is simillar to temporary but it does'nt even create a table in database . its main use is "avoid using the same sub query again and again";
+
+table look :
+ with highEmpSalary_cte as (select employee_id , first_name , salary from employee where salary >=60000 ) select * from highEmpSalary_cte;
++-------------+------------+--------+
+| employee_id | first_name | salary |
++-------------+------------+--------+
+|           3 | reddy      |  70000 |
+|           4 | sundar     |  90000 |
++-------------+------------+--------+

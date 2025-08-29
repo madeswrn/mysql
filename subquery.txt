@@ -1,0 +1,136 @@
+🔹SELECT :
+
+the SELECT clause expects a scalar value (i.e., a single value) for each row in the outer query.
+But if your subquery returns multiple values, the outer query doesn’t know which one to use — hence the error.
+here the subquery is inner query and the main query is outer query
+
+
+mysql> select employee_id ,
+       firstname, 
+       department_id ,
+       (select department_name from departments where employee.department_id = departments.department_id) as department
+       from employee;
+
+here we are selecting employee_id , department_id from the employee table and for each row in the employee table we are executing the subquey to get the corresponding department_name from the departments table by employee.department_id at that row.
+
+
+🔁 Step-by-Step Execution:
+
+    The main query starts scanning the employees table row by row.
+    For each employee:
+
+        Let's say current row:
+
+            employee_id = 101
+            department_id = 30
+
+    The subquery executes like this:
+
+SELECT department_name 
+FROM departments 
+WHERE departments.department_id = 30;
+
+    The result (e.g., "Sales") is returned and displayed as dept_name for that row.
+    This process repeats for every row in the employees table.
+
+
+✅ Is the Subquery Executed First?
+
+No. The subquery is not executed first in a single go.
+    Since the subquery references a column from the outer query (employees.department_id), it is a correlated subquery.
+    It executes once per row in the outer query (not just once for the whole table).
+
+🔄 Correlated Subquery Behavior
+
+This is called a correlated subquery, and its execution depends on each row of the outer query.
+Visual Example:
+employee_id	first_name	department_id	Subquery Result (dept_name)
+101	            John	    30	                  Sales
+102	            Alice	    20	                   HR
+103	            Mike	    10	                   IT
+
+Each row uses its department_id to run the subquery and get the name.
+
+
+🔹FROM:
+
+Derived Tabl => A subquery in the FROM clause that acts like a temporary table
+SELECT avg_salary.department_id, avg_salary.avg_sal
+FROM (
+    SELECT department_id, AVG(salary) AS avg_sal
+    FROM employees
+    GROUP BY department_id
+) AS avg_salary;
+
+here avg_salary is table and  every logics are written inside inner query (subquery) i.e FROM and can be accessed outside
+
+
+🔹WHERE:
+
+just to use a subquery to specify a condition for where clause
+
+IN allows multiple return values from the subquery 
+
+SELECT * FROM employees
+WHERE department_id IN (SELECT department_id FROM departments WHERE location_id = 100);
+
+
+which is not allowed by "="
+
+SELECT * FROM employees
+WHERE manager_id = (SELECT manager_id FROM departments WHERE department_id = 10);
+
+
+🔹HAVING 
+
+To filter groups based on a subquery result.
+
+SELECT department_id, AVG(salary) AS avg_sal
+FROM employees
+GROUP BY department_id
+HAVING AVG(salary) > (
+    SELECT AVG(salary) FROM employees WHERE job_id = 'SA_REP'
+);
+
+
+🔹CASE WHEN
+
+SELECT 
+    customer_name, 
+    CASE 
+        WHEN (SELECT SUM(order_amount) FROM Orders WHERE Orders.customer_id = Customers.customer_id) > 
+             (SELECT AVG(order_amount) FROM Orders) THEN 'Above Average'
+        ELSE 'Below Average'
+    END AS order_category
+FROM Customers;
+
+
+🔹INSERT
+
+Used with INSERT INTO ... SELECT for inserting results from a subquery.
+
+INSERT INTO high_salary_employees (employee_id, salary)
+SELECT employee_id, salary FROM employees WHERE salary > 80000;
+
+
+🔹JOINs via Derived Tables
+
+When complex logic needs to be encapsulated and joined:
+here we are joining employee table which already exist in the database with a derived table "sub" created using subquery
+
+SELECT e.employee_id, sub.avg_salary
+FROM employees e
+JOIN (
+    SELECT department_id, AVG(salary) AS avg_salary
+    FROM employees
+    GROUP BY department_id
+) sub ON e.department_id = sub.department_id;
+
+
+
+
+
+
+
+
+

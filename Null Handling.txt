@@ -1,0 +1,21 @@
+cannot use any operators on null values
+
+ex : select count(*) from CustomerData where phone_number=null --> invalid statement
+
+valid : select count(*) from CustomerData where phone_number is null
+
+
+coalesce (will replace null with actual value) first occurrence:
+
+ it has any number of parameters and it takes the first not null value and replaces the current record
+
+SELECT 
+    customer_name, 
+    COALESCE(amount, 0) AS adjusted_amount 
+FROM 
+    CustomerData;
+
+
+if null (to set default value if record is null):
+
+SELECT customer_name, IFNULL(amount, 0) AS adjusted_amount FROM CustomerData;

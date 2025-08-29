@@ -1,0 +1,133 @@
+Constraints (setting rules for columns )
+
+ constraints are mentioned after data types
+
+ 
+primary key --> do not allow duplicates for that column and null values 
+ 
+create table rides(
+ride_id int primary key,
+driver_id int not null,
+rider_id int not null,
+pickup_location varchar(200) not null,
+drop_location varchar(100) not null,
+far decimal(10,2) not nulll
+)
+
+
+composite key --> (more then one primary key) 
+
+should mention after creating all the column
+
+=>A combination of multiple columns to construct a primary key
+=> removing a column from that combination , even after it forms a primary key then the removed column is "not minimal" or if it breaks the primary key it is "minimal"
+
+create table rides(
+ride_id int,
+driver_id int not null,
+rider_id int not null,
+pickup_location varchar(200) not null,
+drop_location varchar(100) not null,
+far decimal(10,2) not nulll,
+primary key (ride_id , driver_id)
+)
+
+
+
+
+unique key --> do not allow duplicates but allow null values(multiple nulls are allowed)
+
+cerate table users (user_id int primary key , email varchar(100) unique);
+
+
+not null --> null values are not allowed for that column
+
+
+check --> used to specify a condition for that column
+
+create table rides(
+ride_id int primary key,
+driver_id int not null,
+rider_id int not null,
+pickup_location varchar(200) not null,
+drop_location varchar(100) not null,
+fare decimal(10,2) check(fare>0),
+);
+
+
+forign key -->  creating link between two tables
+
+create table driver (driver_id int primary key , driver_name varchar(100) not null , licence_number varchar(50) unique);
+
++----------------+--------------+------+-----+---------+-------+
+| Field          | Type         | Null | Key | Default | Extra |
++----------------+--------------+------+-----+---------+-------+
+| driver_id      | int          | NO   | PRI | NULL    |       |
+| driver_name    | varchar(100) | NO   |     | NULL    |       |
+| licence_number | varchar(50)  | YES  | UNI | NULL    |       |
++----------------+--------------+------+-----+---------+-------+
+
+create table rides(ride_id int PRIMARY KEY , rider_id int NOT NULL , driver_id int NOT NULL , pick_location varchar(100) NOT NULL , drop_location varchar(100) NOT NULL , ride_date datetime , fare decimal(10,2) NOT NULL , FOREIGN KEY (driver_id) REFERENCES driver(driver_id));
+
+note : 
+-> driver_id must be primary key or a unique in its table to use as foreign key
+-> cannot add a record with a value for a foreign key which does'nt even exist int its table (cannot add a record for rides table with 999 as driver_id because its doesn't exist in driver table);
+-> cannot delete records in a table if a column in a table act as a foreign key for another table
+
++---------------+---------------+------+-----+---------+-------+
+| Field         | Type          | Null | Key | Default | Extra |
++---------------+---------------+------+-----+---------+-------+
+| ride_id       | int           | NO   | PRI | NULL    |       |
+| rider_id      | int           | NO   |     | NULL    |       |
+| driver_id     | int           | NO   | MUL | NULL    |       |
+| pick_location | varchar(100)  | NO   |     | NULL    |       |
+| drop_location | varchar(100)  | NO   |     | NULL    |       |
+| ride_date     | datetime      | YES  |     | NULL    |       |
+| fare          | decimal(10,2) | NO   |     | NULL    |       |
++---------------+---------------+------+-----+---------+-------+
+
+
+example:
+
+
+mysql> select * from rides;                                                                                        
++---------+----------+-----------+---------------+---------------+---------------------+-------+
+| ride_id | rider_id | driver_id | pick_location | drop_location | ride_date           | fare  |
++---------+----------+-----------+---------------+---------------+---------------------+-------+
+|       1 |      101 |       201 | Central Park  | Times Square  | 2025-07-10 09:30:00 | 15.50 |
+|       2 |      102 |       202 | Brooklyn      | Manhattan     | 2025-07-11 14:45:00 | 25.75 |
+|       3 |      103 |       203 | Harlem        | Wall Street   | 2025-07-12 18:20:00 | 32.00 |
++---------+----------+-----------+---------------+---------------+---------------------+-------+
+
+> select * from driver;
++-----------+-------------+----------------+
+| driver_id | driver_name | licence_number |
++-----------+-------------+----------------+
+|       201 | John Doe    | LIC12345       |
+|       202 | Alice Smith | LIC67890       |
+|       203 | Bob Johnson | LIC54321       |
++-----------+-------------+----------------+
+
+ SELECT
+        rides.ride_id,
+        rides.driver_id,
+        rides.pick_location,
+        rides.drop_location,
+        driver.driver_name
+    FROM
+        rides
+        INNER JOIN
+        driver ON rides.driver_id = driver.driver_id;
+
++---------+-----------+---------------+---------------+-------------+
+| ride_id | driver_id | pick_location | drop_location | driver_name |
++---------+-----------+---------------+---------------+-------------+
+|       1 |       201 | Central Park  | Times Square  | John Doe    |
+|       2 |       202 | Brooklyn      | Manhattan     | Alice Smith |
+|       3 |       203 | Harlem        | Wall Street   | Bob Johnson |
++---------+-----------+---------------+---------------+-------------+
+
+-> on delete cascade
+
+deleting a record in a driver table (where driver_id act as foreign key for rides table) so direct deletion is not possible have to delete the records in rides table to delete driver
+but using on delete cascade , deleting a record in a driver table with driver-id as 101 will remove all its instances in rides table; "like a chain reaction"

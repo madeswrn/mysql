@@ -1,0 +1,148 @@
+UNION AND UNION ALL :
+
+In MySQL, UNION and UNION ALL are used to combine the result sets of two or more SELECT queries into a single result set. However, they behave slightly differently.
+
+🔹 UNION
+
+    Removes duplicates
+    Combines results from multiple queries and returns only distinct rows
+    Internally applies a DISTINCT operation after merging the rows
+
+✅ Example:
+
+SELECT city FROM customers
+UNION
+SELECT city FROM suppliers;
+
+Even if both tables have "New York" as a city, the result will show only one "New York".
+
+
+🔹 UNION ALL
+
+    Does not remove duplicates
+    Returns all rows from all queries, including duplicates
+    Faster than UNION because it skips the DISTINCT check
+
+✅ Example:
+
+SELECT city FROM customers
+UNION ALL
+SELECT city FROM suppliers;
+
+If both have "New York", you'll see it twice in the result set.
+
+
+🔧 Internal Working (Step-by-Step)
+
+Let’s say you run this:
+
+SELECT col1 FROM table1
+UNION [ALL]
+SELECT col1 FROM table2;
+
+Internally:
+
+    MySQL runs the first SELECT query, stores the result temporarily.
+    It runs the second SELECT query, stores that too.
+
+    Then:
+
+        If using UNION:
+
+            Combines both sets and runs a deduplication step using hashing or sorting.
+            Uses temporary table (in-memory or on disk if large) to store the result.
+
+        If using UNION ALL:
+
+            Simply concatenates the two result sets.
+            No deduplication; hence, faster performance.
+
+⚠️ Rules & Requirements
+
+    All SELECT statements must have the same number of columns.
+    Corresponding columns must have compatible data types.
+    Column names in the final result come from the first SELECT.
+
+
+Note:
+
+you can selectively perform union even if two table structures are not equal..
+
+CREATE TABLE employees (
+    employee_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name  VARCHAR(50),
+    last_name   VARCHAR(50),
+    position    VARCHAR(50),
+    salary      DECIMAL(10,2)
+);
+
+INSERT INTO employees (first_name, last_name, position, salary)
+VALUES
+('Alice', 'Smith', 'Developer', 70000.00),
+('Bob', 'Johnson', 'Developer', 75000.00),
+('Charlie', 'Lee', 'Manager', 90000.00);
+
+
+CREATE TABLE contractors (
+    contractor_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name    VARCHAR(50),
+    last_name     VARCHAR(50),
+    position      VARCHAR(50),
+    hourly_rate   DECIMAL(10,2)
+);
+
+INSERT INTO contractors (first_name, last_name, position, hourly_rate)
+VALUES
+('Dave', 'Williams', 'Developer', 40.00),
+('Eve', 'Brown', 'Tester', 35.00),
+('Bob', 'Johnson', 'Developer', 45.00);
+
+
+ex 1:
+
+mysql> select * from employees union select * from contractors;
++-------------+------------+-----------+-----------+----------+
+| employee_id | first_name | last_name | position  | salary   |
++-------------+------------+-----------+-----------+----------+
+|           1 | Alice      | Smith     | Developer | 70000.00 |
+|           2 | Bob        | Johnson   | Developer | 75000.00 |
+|           3 | Charlie    | Lee       | Manager   | 90000.00 |
+|           1 | Dave       | Williams  | Developer |    40.00 |
+|           2 | Eve        | Brown     | Tester    |    35.00 |
+|           3 | Bob        | Johnson   | Developer |    45.00 |
++-------------+------------+-----------+-----------+----------+
+even though bob appears twice "union doesn't removes a duplicate because we are selecting every column including id so each bob as different id so it treats different"
+
+ex 2:
+
+mysql> select first_name , last_name , position  from employees union select first_name , last_name , position from contractors;
++------------+-----------+-----------+
+| first_name | last_name | position  |
++------------+-----------+-----------+
+| Alice      | Smith     | Developer |
+| Bob        | Johnson   | Developer |
+| Charlie    | Lee       | Manager   |
+| Dave       | Williams  | Developer |
+| Eve        | Brown     | Tester    |
++------------+-----------+-----------+
+here we are unioning tables on selective column in which bob's record appears twice so union removes the duplicate
+
+ex 3:
+
+mysql> select first_name , last_name , position  from employees union all select first_name , last_name , position from contractors;
++------------+-----------+-----------+
+| first_name | last_name | position  |
++------------+-----------+-----------+
+| Alice      | Smith     | Developer |
+| Bob        | Johnson   | Developer |
+| Charlie    | Lee       | Manager   |
+| Dave       | Williams  | Developer |
+| Eve        | Brown     | Tester    |
+| Bob        | Johnson   | Developer |
++------------+-----------+-----------+
+union all just concatenate two results of the select query , doesn't make any duplication check
+
+
+
+
+

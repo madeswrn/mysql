@@ -1,0 +1,135 @@
+-- aggregation function , group by , having , alaises 
+
+CREATE TABLE CustomerTransactions (
+    id INT PRIMARY KEY,
+    login_device VARCHAR(50),
+    customer_name VARCHAR(100),
+    ip_address VARCHAR(20),
+    product VARCHAR(100),
+    amount DECIMAL(10, 2),
+    is_placed BOOLEAN,
+    is_viewed BOOLEAN,
+    transaction_status VARCHAR(20)
+);
+
+INSERT INTO CustomerTransactions VALUES
+(1, 'Mobile', 'Ravi', '192.168.1.1', 'Laptop', 50000.00, TRUE, FALSE, 'Completed'),
+(2, 'Desktop', 'Priya', '192.168.1.2', 'Smartphone', 20000.00, TRUE, TRUE, 'Completed'),
+(3, 'Tablet', 'Arjun', '192.168.1.3', 'Headphones', 1500.00, FALSE, TRUE, 'Failed'),
+(4, 'Mobile', 'Meena', '192.168.1.4', 'Shoes', 2500.00, TRUE, FALSE, 'Completed'),
+(5, 'Desktop', 'Karthik', '192.168.1.5', 'Watch', 5000.00, TRUE, TRUE, 'Completed'),
+(6, 'Mobile', 'Sowmya', '192.168.1.6', 'Tablet', 15000.00, TRUE, TRUE, 'Completed'),
+(7, 'Tablet', 'Ramesh', '192.168.1.7', 'Smartphone', 25000.00, FALSE, TRUE, 'Failed'),
+(8, 'Desktop', 'Divya', '192.168.1.8', 'Laptop', 60000.00, TRUE, FALSE, 'Completed'),
+(9, 'Mobile', 'Arun', '192.168.1.9', 'Smartwatch', 12000.00, TRUE, TRUE, 'Completed'),
+(10, 'Tablet', 'Deepa', '192.168.1.10', 'Laptop', 55000.00, FALSE, FALSE, 'Pending');
+
+
+table look:
+mysql> select * from CustomerTransactions;
++----+--------------+---------------+--------------+------------+----------+-----------+-----------+--------------------+
+| id | login_device | customer_name | ip_address   | product    | amount   | is_placed | is_viewed | transaction_status |
++----+--------------+---------------+--------------+------------+----------+-----------+-----------+--------------------+
+|  1 | Mobile       | Ravi          | 192.168.1.1  | Laptop     | 50000.00 |         1 |         0 | Completed          |
+|  2 | Desktop      | Priya         | 192.168.1.2  | Smartphone | 20000.00 |         1 |         1 | Completed          |
+|  3 | Tablet       | Arjun         | 192.168.1.3  | Headphones |  1500.00 |         0 |         1 | Failed             |
+|  4 | Mobile       | Meena         | 192.168.1.4  | Shoes      |  2500.00 |         1 |         0 | Completed          |
+|  5 | Desktop      | Karthik       | 192.168.1.5  | Watch      |  5000.00 |         1 |         1 | Completed          |
+|  6 | Mobile       | Sowmya        | 192.168.1.6  | Tablet     | 15000.00 |         1 |         1 | Completed          |
+|  7 | Tablet       | Ramesh        | 192.168.1.7  | Smartphone | 25000.00 |         0 |         1 | Failed             |
+|  8 | Desktop      | Divya         | 192.168.1.8  | Laptop     | 60000.00 |         1 |         0 | Completed          |
+|  9 | Mobile       | Arun          | 192.168.1.9  | Smartwatch | 12000.00 |         1 |         1 | Completed          |
+| 10 | Tablet       | Deepa         | 192.168.1.10 | Laptop     | 55000.00 |         0 |         0 | Pending            |
++----+--------------+---------------+--------------+------------+----------+-----------+-----------+--------------------
+
+
+count:
+
+mysql> select count(*) as completedOrders from CustomerTransactions where transaction_status='Completed';
++-----------------+
+| completedOrders |
++-----------------+
+|               7 |
++-----------------+
+
+SUM:
+
+mysql> select sum(amount) from CustomerTransactions where transaction_status='Completed';
++-------------+
+| sum(amount) |
++-------------+
+|   164500.00 |
++-------------+
+
+
+avg:
+
+mysql> select avg(amount) as avg_amt from CustomerTransactions;
++--------------+
+| avg_amt      |
++--------------+
+| 24600.000000 |
++--------------+
+
+min:
+
+mysql> select min(amount) as min_amt from CustomerTransactions;
++---------+
+| min_amt |
++---------+
+| 1500.00 |
++---------+
+
+max:
+
+mysql> select max(amount) as max_amt from CustomerTransactions;
++----------+
+| max_amt  |
++----------+
+| 60000.00 |
++----------+
+
+Group by:
+
+mysql> select login_device ,sum(amount) as device_based_bookings from CustomerTransactions where Transaction_Status ='Completed' group by login_device;
++--------------+-----------------------+
+| login_device | device_based_bookings |
++--------------+-----------------------+
+| Mobile       |              79500.00 |
+| Desktop      |              85000.00 |
++--------------+-----------------------+
+
+mysql> select login_device ,sum(amount) as device_based_bookings from CustomerTransactions group by login_device;
++--------------+-----------------------+
+| login_device | device_based_bookings |
++--------------+-----------------------+
+| Mobile       |              79500.00 |
+| Desktop      |              85000.00 |
+| Tablet       |              81500.00 |
++--------------+-----------------------+
+
+having:
+
+having clause is used to filter the table when there is an aggregation 
+where is not used to filter the table , as aggregation happens after where statement in execution order
+
+so having clause happens only after aggregation (i.e)
+
+from
+join
+where
+group by
+aggregate -> execute all aggregate functions like sum() in the entire query;
+having -> to filter table after aggregation
+
+
+mysql> select login_device , sum(amount) as device_based_bookings from CustomerTransactions group by login_device having sum(amount) >=80000;
++--------------+-----------------------+
+| login_device | device_based_bookings |
++--------------+-----------------------+
+| Desktop      |              85000.00 |
+| Tablet       |              81500.00 |
++--------------+-----------------------+
+
+"inside having clause i have used sum(amount) instead device_based_bookings "
+eventhough aggregation happens in entire query level , select happens after having in execution order so the name device_based_bookings doesn't even exist inside having clause  

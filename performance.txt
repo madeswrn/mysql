@@ -1,0 +1,161 @@
+ChatGPT said:
+
+In MySQL, CREATE INDEX is used to improve the performance of data retrieval (i.e., SELECT queries). It creates a data structure that allows the database to find rows faster, rather than scanning the entire table (called a full table scan).
+
+✅ Syntax
+
+CREATE INDEX index_name
+ON table_name (column1, column2, ...);
+
+✅ What is an Index?
+Think of an index like the index in a book – it helps you find the information you're looking for without reading the entire book
+.
+✅ Why Use Indexes?
+
+    Speeds up SELECT, JOIN, WHERE, ORDER BY, GROUP BY.
+    Helps with search operations (WHERE column = value).
+    Used for uniqueness checks (if UNIQUE index is used).
+    Can also help the query optimizer choose the most efficient execution plan.
+
+
+✅ How It Works Internally
+✅ 1. B-Tree Index (default)
+
+    MySQL uses a B-Tree (Balanced Tree) for most indexes.
+    When you create an index, MySQL builds a sorted tree structure.
+    Each node stores a range of values and a pointer to rows.
+    Search time is logarithmic (O(log n)), much faster than scanning all rows.
+
+Example:
+
+For this table:
+
+CREATE TABLE users (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  age INT
+);
+
+When you run:
+
+CREATE INDEX idx_age ON users(age);
+
+Internally:
+
+    MySQL creates a B-Tree where values of age are sorted.
+    Each age value points to the corresponding row(s) in the table.
+
+
+
+PARTITION
+__________________
+
+
+its physically partition the table into separate parts so that we can search the part which has required things , reducing the search space
+
+three partition are possible  in MySQL - range ,list, Hash
+
+While creating the table itself you have to declare the partition
+
+Range
+-----
+CREATE TABLE orders (
+    order_id   INT AUTO_INCREMENT ,
+    order_date DATE NOT NULL, 
+    customer_name VARCHAR(50),
+    amount     DECIMAL(10,2),
+PRIMARY KEY(order_id, order_date)
+)
+PARTITION BY RANGE (YEAR(order_date)) (
+    PARTITION p_before_2020 VALUES LESS THAN (2020),
+    PARTITION p_2020       VALUES LESS THAN (2021),
+    PARTITION p_2021       VALUES LESS THAN (2022),
+    PARTITION p_2022       VALUES LESS THAN (2023),
+    PARTITION p_future     VALUES LESS THAN MAXVALUE
+);
+
+ALTER TABLE ORDER 
+ADD PARTITION (
+ PARTITION p_2023 VALUES LESS THAN (2023);
+)
+
+To check whether partition works perfectly while running select or join query
+we can identify it by using the below query
+
+SELECT
+ PARTITON NAME,
+ PARTITION_METHOD,
+ PARTITION_EXPRESSION,
+ SUBPARTITION_METHOD,
+ SUBPARTITION_EXPRESSION
+FROM information_schema.PARTITION
+WHERE TABLE_SCHEMA ='database name'
+AND TABLE_NAME ='table name' 
+
+ ---------------
+
+SHOW CREATE TABLE ORDERS -> will get the entire create query by this you can check the partition
+
+
+TO CHECK DATA PRUNING IS HAPPENED OR NOT AFTER APPLYING PARTITION :
+ if it scanned all the partitions then data pruning haven't happed
+ it should only scan the partition which holds the required record
+
+use EXPLAIN FORMAT=JSON before the select query to check the list of scanned partitions
+
+
+
+List  
+----
+used to make partitons by specific values 
+DROP TABLE IF EXISTS employees;
+
+CREATE TABLE employees (
+    employee_id INT AUTO_INCREMENT,
+    first_name  VARCHAR(50),
+    last_name   VARCHAR(50),
+    department  VARCHAR(50),
+    primary key (employee_id,department)
+)
+PARTITION BY LIST COLUMNS (department) (
+    PARTITION p_sales       VALUES IN ('Sales'),
+    PARTITION p_hr          VALUES IN ('HR'),
+    PARTITION p_engineering VALUES IN ('Engineering', 'DevOps'),
+    PARTITION p_other       VALUES IN ('Finance', 'Marketing', 'Operations')
+);
+
+
+HASH
+---
+used when there is no way to make a partition
+
+ex: any integer mod 7 only gives values btw 0 to 6
+so we can make 7 partitions 
+
+DROP TABLE IF EXISTS sensor_data;
+
+CREATE TABLE sensor_data (
+    sensor_id     INT NOT NULL,
+    reading_time  DATETIME NOT NULL,
+    reading_value DECIMAL(10,2),
+    PRIMARY KEY (sensor_id, reading_time)
+)
+PARTITION BY HASH(sensor_id)
+PARTITIONS 2;
+
+INSERT INTO sensor_data (sensor_id, reading_time, reading_value)
+VALUES
+(101, '2025-01-01 10:00:00', 23.50),
+(102, '2025-01-01 10:05:00', 24.10),
+(103, '2025-01-01 10:10:00', 22.75),
+(104, '2025-01-01 10:15:00', 25.00),
+(105, '2025-01-01 10:20:00', 20.00),
+(106, '2025-01-01 10:25:00', 21.60);
+
+
+
+explain format=json
+select * from sensor_data where sensor_id=102
+
+
+

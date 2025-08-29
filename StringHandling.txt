@@ -1,0 +1,102 @@
+mysql> create table customerData(id int PRIMARY KEY , customer_name varchar(100) , email varchar(100) , phone_number varchar(15),address varchar(200) , amount DECIMAL(10,2));
+
+mysql> INSERT INTO CustomerData VALUES
+    -> (1, 'Ravi', 'ravi@example.com', '9876', 'Chennai', 5000.00),
+    -> (2, 'Priya', NULL, '9876', 'Bangalore', NULL),
+    -> (3, 'Arjun', 'arjun@example.com', NULL, 'Hyderabad', 1500.00),
+    -> (4, 'Meena', NULL, NULL, 'Mumbai', 2500.00),
+    -> (5, 'Karthik', 'karthik@example.com', '9876', NULL, 3000.00);
+
+table look:
+mysql> select * from customerData;
++----+---------------+---------------------+--------------+-----------+---------+
+| id | customer_name | email               | phone_number | address   | amount  |
++----+---------------+---------------------+--------------+-----------+---------+
+|  1 | Ravi          | ravi@example.com    | 9876         | Chennai   | 5000.00 |
+|  2 | Priya         | NULL                | 9876         | Bangalore |    NULL |
+|  3 | Arjun         | arjun@example.com   | NULL         | Hyderabad | 1500.00 |
+|  4 | Meena         | NULL                | NULL         | Mumbai    | 2500.00 |
+|  5 | Karthik       | karthik@example.com | 9876         | NULL      | 3000.00 |
++----+---------------+---------------------+--------------+-----------+---------+
+
+
+length:
+mysql> select length(customer_name) as name_length from customerData;
++-------------+
+| name_length |
++-------------+
+|           4 |
+|           5 |
+|           5 |
+|           5 |
+|           7 |
++-------------+
+
+UPPER & LOWER :
+select length(customer_name) as name_length , upper(address) as address_upper , lower(email) as email_lower from customerData;
++-------------+---------------+---------------------+
+| name_length | address_upper | email_lower         |
++-------------+---------------+---------------------+
+|           4 | CHENNAI       | ravi@example.com    |
+|           5 | BANGALORE     | NULL                |
+|           5 | HYDERABAD     | arjun@example.com   |
+|           5 | MUMBAI        | NULL                |
+|           7 | NULL          | karthik@example.com |
++-------------+---------------+---------------------+
+
+concat:
+mysql> select concat(customer_name,'-',email) as namewith_email from customerData;
++-----------------------------+
+| namewith_email              |
++-----------------------------+
+| Ravi-ravi@example.com       |
+| NULL                        |
+| Arjun-arjun@example.com     |
+| NULL                        |
+| Karthik-karthik@example.com |
++-----------------------------+
+
+substring:
+mysql> select substring(email ,1,6) as email_short from customerData;
++-------------+
+| email_short |
++-------------+
+| ravi@e      |
+| NULL        |
+| arjun@      |
+| NULL        |
+| karthi      |
++-------------+
+
+LPAD (left padding):
+second parameter is to specify the overall length and if it is lesser than adds padding to the left using the padding character '*' to make the string length exactly 15
+
+mysql> select LPAD(customer_name,15,'*') from customerData;
++----------------------------+
+| LPAD(customer_name,15,'*') |
++----------------------------+
+| ***********Ravi            |
+| **********Priya            |
+| **********Arjun            |
+| **********Meena            |
+| ********Karthik            |
++----------------------------+
+
+  -- Replace spaces in customer name with underscores
+    REPLACE(customer_name, ' ', '_') AS updated_name,
+    
+    -- Find the position of the letter 'a' in customer name
+    INSTR(customer_name, 'a') AS position_of_a,
+    
+    -- Extract the first 5 and last 5 characters from the customer name
+    LEFT(customer_name, 5) AS first_5_chars,
+    RIGHT(customer_name, 5) AS last_5_chars,
+    
+    -- Reverse the customer name
+    REVERSE(customer_name) AS reversed_name,
+    
+    -- Format a sample number
+    FORMAT(9876543210, 2) AS formatted_number
+
+
+you can also do nested functions like length(upper(concat(customer_name,'-',email))); also works
